@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="page-heading">
+  <span class="eyebrow">STUDENT DASHBOARD</span>
+  <h1>Your career assistant</h1>
+  <p>Compare your resume with a job description and find clear next steps.</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-4"><div class="feature-card"><span class="feature-icon">&uarr;</span><div><h3>Resume Check</h3><p>Get an ATS readiness estimate and job match score.</p></div></div></div>
+  <div class="col-sm-6 col-xl-4"><div class="feature-card"><span class="feature-icon green">&#10003;</span><div><h3>Skill Match</h3><p>See extracted, matched and missing skills.</p></div></div></div>
+  <div class="col-sm-6 col-xl-4"><div class="feature-card"><span class="feature-icon orange">&#10022;</span><div><h3>Role Ideas</h3><p>Explore role types related to your resume skills.</p></div></div></div>
+  <div class="col-sm-6 col-xl-4"><div class="feature-card"><span class="feature-icon purple">&#9678;</span><div><h3>Interview Prep</h3><p>Practice questions based on the job description.</p></div></div></div>
+</div>
+
+<div class="row g-3 align-items-stretch" id="analysis-form">
+  <div class="col-lg-8">
+    <section class="panel h-100">
+      <div class="section-kicker">RESUME ANALYSIS</div>
+      <h2 class="panel-title">Check your resume against a job</h2>
+      <p class="panel-subtitle">Your student resume and result are temporary and are not saved.</p>
+      <form method="post" action="/analyze" enctype="multipart/form-data" class="row g-3">
+        <div class="col-12">
+          <label class="form-label">1. Upload your resume</label>
+          <div class="upload-zone"><div class="upload-symbol">↑</div><strong>Choose a text-based PDF resume</strong><div class="small text-secondary mt-1">PDF only · maximum 20 MB</div><input class="form-control" type="file" accept="application/pdf,.pdf" name="resume" required></div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">2. Paste the job description</label>
+          <textarea class="form-control" name="jd" rows="6" minlength="30" required placeholder="Paste the job ad here…"></textarea>
+        </div>
+        <div class="col-12">
+          <details><summary class="text-primary">Add optional requirements</summary>
+            <div class="row g-3 mt-1">
+              <div class="col-md-4"><label class="form-label">Required skills</label><input class="form-control" name="skills" placeholder="Python, SQL"></div>
+              <div class="col-md-4"><label class="form-label">Minimum experience</label><input class="form-control" type="number" min="0" name="experience" value="0"></div>
+              <div class="col-md-4"><label class="form-label">Education</label><input class="form-control" name="education" placeholder="Bachelor degree"></div>
+            </div>
+          </details>
+        </div>
+        <div class="col-12"><button class="btn btn-primary px-4">Analyze my resume</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="col-lg-4">
+    <aside class="help-panel">
+      <h3>What you’ll get</h3>
+      <ul class="help-list"><li>Overall match score</li><li>Skills found and skills to consider</li><li>Experience and education signals</li><li>Suggestions based on the job ad</li></ul>
+      <hr class="my-4">
+      <p class="small text-secondary mb-0">The match score is a guide based on resume text. Review the details yourself; it is not a hiring or career decision.</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

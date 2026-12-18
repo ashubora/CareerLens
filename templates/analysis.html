@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block body %}
+{% set ats_score = ats.score|default(none) if ats is defined and ats is not none else none %}
+{% set ats_label = ats.label|default('ATS estimate unavailable') if ats is defined and ats is not none else 'ATS estimate unavailable' %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+  <div><div class="section-kicker">STUDENT RESULTS</div><h1 class="fw-bold mb-1">Resume analysis</h1><p class="text-secondary mb-0 small">This result is temporary and was not saved.</p></div>
+  <a class="btn btn-outline-primary btn-sm" href="/student">Analyze another resume</a>
+</div>
+
+<nav class="student-tabs mb-3" aria-label="Analysis sections">
+  <a href="#skill-gap-analysis">Skill Gap Analysis</a><a href="#job-recommendations">Job Recommendations</a><a href="#interview-questions">Interview Questions</a>
+</nav>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-4"><div class="result-card d-flex align-items-center gap-3 h-100"><div class="score-ring" style="--score:{{ats_score or 0}}%;"><strong>{% if ats_score is not none %}{{ats_score}}%{% else %}—{% endif %}</strong></div><div><small class="eyebrow">ATS READINESS · ESTIMATE</small><div class="fw-bold">{{ats_label}}</div><small class="text-secondary">Text structure and job keyword coverage</small></div></div></div>
+  <div class="col-lg-4"><div class="result-card h-100"><div class="d-flex justify-content-between align-items-center"><div><small class="eyebrow">SKILLS EXTRACTED</small><div class="h4 fw-bold mt-1 mb-0">{{result.skills|length}}</div></div><span class="feature-icon green">✓</span></div><div class="mt-2">{% for s in result.skills[:8] %}<span class="chip good">{{s}}</span>{% else %}<span class="small text-secondary">No listed skills detected</span>{% endfor %}{% if result.skills|length > 8 %}<span class="small text-secondary">+{{result.skills|length - 8}} more</span>{% endif %}</div></div></div>
+  <div class="col-lg-4"><div class="result-card d-flex align-items-center gap-3 h-100"><div class="score-ring" style="--score:{{result.score}}%;--ring-color:#735fe5"><strong>{{result.score}}%</strong></div><div><small class="eyebrow">JOB MATCH SCORE</small><div class="fw-bold">{{'Strong match' if result.score >= 75 else 'Some overlap' if result.score >= 45 else 'Needs work'}}</div><small class="text-secondary">Weighted compatibility estimate</small></div></div></div>
+</div>
+
+<div class="d-flex flex-wrap align-items-center gap-2 small mb-1"><span class="eyebrow">PREDICTED RESUME CATEGORY</span><span class="badge rounded-pill text-bg-light px-3 py-2">{{cat.category}}</span>{% if cat.confidence is not none %}<span class="text-secondary">Indicative classifier score {{(cat.confidence*100)|round|int}}% · may be uncertain</span>{% endif %}</div>
+<p class="small text-secondary mb-3">The classifier covers 19 categories. BPO, Consultant, Apparel, Arts and Automobile are not included.</p>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <section class="panel" id="skill-gap-analysis">
+      <div class="section-kicker">SKILL GAP ANALYSIS</div><h2 class="panel-title">Your skills compared with the job</h2><p class="panel-subtitle">The comparison is based on skills found in the resume text and job description.</p>
+      <div class="row g-3"><div class="col-md-6"><h6 class="small fw-bold">SKILLS FOUND IN BOTH</h6><div>{% for s in result.matched %}<span class="chip good">{{s}}</span>{% else %}<span class="text-secondary small">No matches detected</span>{% endfor %}</div></div><div class="col-md-6"><h6 class="small fw-bold">MISSING FROM RESUME TEXT</h6><div>{% for s in result.missing %}<span class="chip">{{s}}</span>{% else %}<span class="text-secondary small">No required skill gaps detected</span>{% endfor %}</div></div></div>
+      <hr><div class="row g-3 small"><div class="col-md-4"><span class="text-secondary">Text similarity</span><strong class="d-block">{{result.semantic}}%</strong></div><div class="col-md-4"><span class="text-secondary">Experience detected</span><strong class="d-block">{{result.experience_years}} years</strong></div><div class="col-md-4"><span class="text-secondary">Education signal</span><strong class="d-block">{{'Found' if result.education_match else 'Not detected'}}</strong></div></div>
+    </section>
+
+    <section class="panel" id="job-recommendations">
+      <div class="section-kicker">JOB RECOMMENDATIONS</div><h2 class="panel-title">Role ideas based on your skills</h2><p class="panel-subtitle">These are suggested role types, not live job openings.</p>
+      <div class="row g-2">{% for job in roles %}<div class="col-md-4"><div class="recommendation-card"><span class="recommendation-icon">↗</span><h3>{{job.title}}</h3><p>{{job.reason}}</p>{% if job.skills %}<small>Related: {{job.skills|join(', ')}}</small>{% endif %}</div></div>{% endfor %}</div>
+    </section>
+
+    <section class="panel" id="interview-questions">
+      <div class="section-kicker">INTERVIEW PREP</div><h2 class="panel-title">Practice questions</h2><p class="panel-subtitle">Generated from the detected skills and gaps for this job.</p>
+      <ol class="question-list">{% for question in questions %}<li>{{question}}</li>{% endfor %}</ol>
+    </section>
+  </div>
+  <div class="col-xl-4">
+    <section class="panel next-steps-panel"><div class="section-kicker">NEXT STEPS</div><h2 class="panel-title">Keep moving forward</h2><ul class="next-steps">{% for step in next_steps %}<li><span class="next-check">✓</span><span>{{step}}</span></li>{% endfor %}</ul></section>
+    <section class="panel"><h2 class="panel-title">How these scores work</h2><p class="small text-secondary mt-2 mb-0"><b>ATS readiness</b> is a simple estimate based on readable text, common resume sections, contact details and job skill coverage. It does not represent any specific ATS product. <b>Job match</b> combines skills 40%, text similarity 25%, experience 20%, education 10%, and keywords 5%. Neither score is a trained model prediction.</p></section>
+    <section class="panel"><h2 class="panel-title">Category model</h2><p class="small text-secondary mt-2 mb-0">{{cat.model_status}} {% if cat.confidence is not none %}The confidence is indicative, not calibrated.{% endif %}</p></section>
+  </div>
+</div>
+{% endblock %}

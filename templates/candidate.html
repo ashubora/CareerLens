@@ -1,0 +1,43 @@
+﻿{% extends 'base.html' %}{% block body %}<a href="/recruiter"
+  >← Candidate ranking</a
+>
+<div class="panel p-4 mt-3">
+  <div class="d-flex justify-content-between">
+    <div>
+      <small class="eyebrow">CANDIDATE DETAILS</small>
+      <h1>{{a.candidate or 'Candidate'}}</h1>
+      <p>{{a.email}}</p>
+    </div>
+    <div class="text-end">
+      <h2>{{a.score}}%</h2>
+      <span>{{a.category}}</span>
+      <small class="d-block text-secondary mt-1">Classifier covers 19 categories; some occupations are outside its scope.</small>
+    </div>
+  </div>
+  <hr />
+  <div class="row">
+    <div class="col-md-6">
+      <h5>Matched skills</h5>
+      <p>{{a.matched or 'None detected'}}</p>
+      <h5>Missing skills</h5>
+      <p>{{a.missing or 'None detected'}}</p>
+      <h5>Status</h5>
+      <p>{{a.status}}</p>
+    </div>
+    <div class="col-md-6">
+      <h5>Screening notes</h5>
+      <p>
+        Weighted compatibility score combines required skills, semantic
+        similarity, experience, education and keywords. Review extracted details
+        before making a decision.
+      </p>
+      <a class="btn btn-outline-primary" href="/download/{{resume.id}}"
+        >Download resume</a
+      >
+    </div>
+  </div>
+  <hr />
+  <h5>Extracted resume text</h5>
+  <pre class="resume-text">{{resume.text}}</pre>
+</div>
+{% endblock %}

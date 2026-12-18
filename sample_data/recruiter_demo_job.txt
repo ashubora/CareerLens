@@ -1,0 +1,10 @@
+﻿Data Analyst — Demo Job
+
+We are looking for a junior data analyst to turn business data into clear reports and insights. The candidate will clean datasets, build dashboards, and explain findings to teams.
+
+Required skills: Python, SQL, pandas, Power BI, Excel, communication.
+
+Preferred skills: Tableau, AWS, machine learning.
+
+Minimum experience: 2 years.
+Education: Bachelor's degree in a related field.

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="page-heading d-flex justify-content-between align-items-center gap-3">
+  <div><span class="eyebrow">RECRUITER DASHBOARD</span><h1>Find the right candidates</h1><p>Create a job, screen resumes and review your ranked results.</p></div>
+  <a class="btn btn-primary d-none d-sm-inline-flex" href="#create-job">＋ Create a job</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="metric blue"><small>RESUMES CHECKED</small><h2>{{records|length}}</h2><span>For your jobs</span></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="metric green"><small>SHORTLISTED</small><h2>{{records|selectattr('status','equalto','Shortlisted')|list|length}}</h2><span>Marked by you</span></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="metric orange"><small>ACTIVE JOBS</small><h2>{{jobs|length}}</h2><span>In this workspace</span></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="metric purple"><small>AVERAGE MATCH</small><h2>{{avg}}%</h2><span>Across screened resumes</span></div></div>
+</div>
+
+<section class="panel" id="create-job">
+  <div class="section-kicker">STEP 1</div><h2 class="panel-title">Create a new job</h2><p class="panel-subtitle">Add the job description used to compare incoming resumes.</p>
+  <form method="post" action="/jobs" class="row g-3">
+    <div class="col-md-6"><label class="form-label">Job title <span class="text-danger">*</span></label><input class="form-control" name="title" placeholder="e.g. Python Developer" required></div>
+    <div class="col-12"><label class="form-label">Job description <span class="text-danger">*</span></label><textarea class="form-control" name="description" rows="4" minlength="30" placeholder="Describe the role, responsibilities and qualifications…" required></textarea></div>
+    <div class="col-12"><details><summary class="text-primary">Add optional requirements</summary><div class="row g-3 mt-1"><div class="col-md-4"><label class="form-label">Required skills</label><input class="form-control" name="required" placeholder="Python, SQL, Flask"></div><div class="col-md-4"><label class="form-label">Minimum experience (years)</label><input class="form-control" type="number" name="experience" min="0" placeholder="0"></div><div class="col-md-4"><label class="form-label">Education</label><input class="form-control" name="education" placeholder="Bachelor degree"></div><div class="col-12"><label class="form-label">Preferred skills</label><input class="form-control" name="preferred" placeholder="Optional"></div></div></details></div>
+    <div class="col-12"><button class="btn btn-primary px-4">Save job</button></div>
+  </form>
+</section>
+
+<section id="screen-resumes" class="mb-4">
+  <div class="d-flex justify-content-between align-items-end mb-3"><div><div class="section-kicker">STEP 2</div><h2 class="panel-title">Screen resumes</h2></div><small class="text-secondary">PDFs or one ZIP of PDFs</small></div>
+  {% for j in jobs %}
+  <div class="panel">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3"><div><h3 class="h6 fw-bold mb-1">{{j.title}}</h3><small class="text-secondary">{{j.required or 'No required skills listed'}}</small></div><span class="badge rounded-pill text-bg-light">Active</span></div>
+    <form method="post" action="/screen/{{j.id}}" enctype="multipart/form-data" class="row g-3 align-items-end">
+      <div class="col-lg-5"><label class="form-label">Select PDF resumes</label><input class="form-control" type="file" name="files" accept="application/pdf,.pdf" multiple></div>
+      <div class="col-lg-5"><label class="form-label">Or upload a ZIP folder</label><input class="form-control" type="file" name="archives" accept=".zip,application/zip"></div>
+      <div class="col-lg-2"><button class="btn btn-primary w-100">Screen candidates</button></div>
+    </form>
+    <small class="text-secondary d-block mt-2">Up to 100 PDFs per ZIP; each PDF can be up to 10 MB.</small>
+  </div>
+  {% else %}<div class="panel text-secondary small">Create a job first. You can then upload resumes for screening.</div>{% endfor %}
+</section>
+
+<section class="panel" id="candidate-ranking">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3"><div><div class="section-kicker">STEP 3</div><h2 class="panel-title">Candidate ranking</h2><p class="panel-subtitle mb-0">Sorted from highest match score to lowest.</p></div><a href="/export" class="btn btn-outline-primary btn-sm">⇩ Export report</a></div>
+  <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Rank</th><th>Candidate</th><th>Category</th><th>Match score</th><th>Skills matched</th><th>Status</th><th>Action</th></tr></thead><tbody>
+  {% for a in records %}<tr><td>{{loop.index}}</td><td><strong>{{a.candidate or 'Candidate'}}</strong><br><small class="text-secondary">{{a.email}}</small></td><td>{{a.category}}</td><td class="candidate-score">{{a.score}}%</td><td>{{a.matched or 'None detected'}}</td><td><form method="post" action="/status/{{a.id}}"><select name="status" class="form-select form-select-sm" onchange="this.form.submit()">{% for s in ['Under Review','Shortlisted','Rejected'] %}<option {% if a.status == s %}selected{% endif %}>{{s}}</option>{% endfor %}</select></form></td><td><a class="details-link" href="/candidate/{{a.id}}">View details</a></td></tr>{% else %}<tr><td colspan="7" class="text-center text-secondary py-4">No candidates screened yet. Add a job and upload resumes to get started.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}
