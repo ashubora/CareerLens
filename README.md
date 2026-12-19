@@ -2,6 +2,20 @@
 
 CareerLens is a Flask web application for resume analysis and recruiter candidate screening. Students can compare a PDF resume with a job description and review matching skills, a resume category prediction, ATS readiness, suggested roles, and interview preparation. Recruiters can create jobs, screen PDF resumes (including PDFs in ZIP archives), review ranked candidates, update application statuses, and export results as CSV.
 
+## Screenshots
+
+### Home page
+
+![CareerLens home page](docs/images/image%20copy%202.png)
+
+### Student portal
+
+![CareerLens student resume analysis portal](docs/images/image%20copy.png)
+
+### Recruiter portal
+
+![CareerLens recruiter dashboard](docs/images/image.png)
+
 ## Features
 
 - Extracts text from PDF resumes and compares it with job descriptions and skill requirements.
